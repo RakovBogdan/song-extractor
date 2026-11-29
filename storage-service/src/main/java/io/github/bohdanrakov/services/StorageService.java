@@ -45,6 +45,7 @@ public class StorageService {
     }
 
     public List<StorageResponse> getAllStorages() {
+        logger.info("Getting all storages");
         return storageMapper.toDtos(storageRepository.findAll());
     }
 
