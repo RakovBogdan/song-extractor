@@ -48,12 +48,14 @@ public class RestClientConfig {
     }
 
     @Bean
-    public RestClient storageRestClient(@LoadBalanced RestClient.Builder loadBalancedRestClientBuilder) {
+    public RestClient storageRestClient(@LoadBalanced RestClient.Builder loadBalancedRestClientBuilder,
+                                        ClientCredentialsTokenInterceptor tokenInterceptor) {
         HttpClientSettings settings = HttpClientSettings.defaults()
                 .withTimeouts(storageServiceConnectTimeout, storageServiceReadTimeout);
         return loadBalancedRestClientBuilder.clone()
                 .baseUrl(storageServiceUrl)
                 .requestFactory(ClientHttpRequestFactoryBuilder.detect().build(settings))
+                .requestInterceptor(tokenInterceptor)
                 .build();
     }
 }
