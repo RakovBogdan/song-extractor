@@ -16,6 +16,7 @@ services:
       RABBIT_MQ_PORT: ${RABBIT_MQ_PORT}
       RABBIT_MQ_USERNAME: ${RABBIT_MQ_USERNAME}
       RABBIT_MQ_PASSWORD: ${RABBIT_MQ_PASSWORD}
+      AUTH_SERVER_TOKEN_URI: ${AUTH_SERVER_TOKEN_URI}
     depends_on:
       logstash:
         condition: service_healthy
@@ -77,8 +78,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${STORAGE_DB_PASSWORD}
       EUREKA_DISCOVERY_SERVICE_URL: ${EUREKA_SERVICE_URL}
       AWS_S3_URL: ${LOCALSTACK_SERVICE_URL}
+      AUTH_SERVER_JWK_SET_URI: ${AUTH_SERVER_JWK_SET_URI}
     depends_on:
       logstash:
+        condition: service_healthy
+      authorization-server:
         condition: service_healthy
       storage-db:
         condition: service_healthy
@@ -119,6 +123,24 @@ services:
       timeout: 3s
       retries: 10
       start_period: 30s
+
+  authorization-server:
+    build:
+      context: ./authorization-server
+      dockerfile: Dockerfile
+    ports:
+      - "9000:9000"
+    environment:
+      LOGSTASH_DESTINATION: ${LOGSTASH_DESTINATION}
+    depends_on:
+      logstash:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:9000/actuator/health | grep -q UP || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
 
   eureka-discovery-service:
     build:
