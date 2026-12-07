@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 import java.io.IOException;
 import java.util.Map;
@@ -48,6 +49,9 @@ public class ClientCredentialsTokenInterceptor implements ClientHttpRequestInter
                 .retrieve()
                 .body(Map.class);
 
-        return (String) response.get("access_token");
+        if (response == null || !(response.get("access_token") instanceof String token) || token.isBlank()) {
+            throw new RestClientException("Authorization server response does not contain an access_token");
+        }
+        return token;
     }
 }
